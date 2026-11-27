@@ -1,9 +1,11 @@
+import axios from 'axios';
 import React, { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 const ForgotPasswordOtp = () => {
   const[otp,setOtp] = useState(["","","","","",""]);
   const[error,setError] = useState("");
+  const[loading, setLoading] = useState(false);
   const inputRef = useRef([]);
   const navigate = useNavigate();
   const location = useLocation();
@@ -28,21 +30,33 @@ const ForgotPasswordOtp = () => {
       }
     }
 
-    const handleVerifyOtp = (e)=>{
+    const handleVerifyOtp = async (e)=>{
       e.preventDefault();
       const enterOtp = otp.join("");
       if(enterOtp.length !== 6){
         setError("Please enter all 6 digits");
         return;
       }
-      if(enterOtp === "123456"){
-        setError("");
-        navigate('/reset-password',{
-          state:{email}
-      })
-      }
-      else{
-        setError("Invalid Otp. Please try again.")
+      setError("");
+      setLoading(true);
+      try{
+        const response = await axios.post(
+          "http://localhost:8081/api/otp/forgot-password/verify",{
+            email:email,
+            otp:enterOtp
+          }
+        );
+        const resetToken = response.data;
+        navigate("/reset-password",{
+          state:{
+            email:email,
+            token:resetToken
+          }
+        })
+      }catch(err){
+        setError(err.response?.data || "Invalid on Expired OTP. Please train again");
+      }finally{
+        setLoading(false);
       }
 
     }
@@ -168,9 +182,10 @@ const ForgotPasswordOtp = () => {
 
   <button
   type="submit"
+  disabled={loading}
   className="mt-6 w-full rounded-xl bg-[#174B3D] py-4 font-semibold text-white shadow-lg shadow-[#174B3D]/15 transition duration-300 hover:-translate-y-0.5 hover:bg-[#10392E] hover:shadow-xl"
 >
-  Verify OTP →
+{loading ? "Verifying OTP..." : "Verify OTP →"}
 </button>
    </form>
 

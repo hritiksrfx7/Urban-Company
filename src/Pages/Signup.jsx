@@ -58,25 +58,15 @@ const Signup = () => {
     setLoading(true);
 
     try {
-      const response = await axios.get(
-        "http://localhost:3000/users"
-      );
-
-      const existingUser = response.data.find(
-        (user) => user.email?.trim().toLowerCase() === email
-      );
-
-      if (existingUser) {
-        setError("This email is already registered.");
-        return;
-      }
-
-      await axios.post("http://localhost:3000/users", {
-        fullName,
-        mobile,
-        email,
-        password: formData.password,
-      });
+     const response = await axios.post(
+        "http://localhost:8081/api/users/register",
+        {
+          fullName,
+          mobile,
+          email,
+          password:formData.password,
+        }
+     )
 
       setSuccess("Account created successfully!");
 

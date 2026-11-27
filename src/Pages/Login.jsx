@@ -31,21 +31,14 @@ const Login = () => {
     try {
       const email = formdata.email.trim().toLowerCase();
 
-      const response = await axios.get(
-        "http://localhost:3000/users",
-        { params: { email } }
-      );
-
-      const user = response.data.find(
-        (item) =>
-          item.email?.trim().toLowerCase() === email &&
-          item.password === formdata.password
-      );
-
-      if (!user) {
-        setError("Invalid email or password.");
-        return;
-      }
+     const response = await axios.post(
+        "http://localhost:8081/api/users/login",
+        {
+          email:email,
+          password:formdata.password
+        }
+     );
+     const user = response.data
       localStorage.setItem("urbancare_user",
         JSON.stringify({
           id:user.id,

@@ -304,6 +304,34 @@
       "status": "Cancelled",
       "image": "/src/assets/HomePage/plumbing.jpeg",
       "id": "WbJBkWMQvuM"
+    },
+    {
+      "bookingId": "UC750549",
+      "userId": 2,
+      "serviceId": 2,
+      "service": "Plumbing",
+      "description": "",
+      "customer": "Hritik Sinha",
+      "date": "2026-11-19",
+      "time": "11:00 AM",
+      "price": 899,
+      "status": "Cancelled",
+      "image": "/src/assets/HomePage/plumbing.jpeg",
+      "id": "whozlNkKGK8"
+    },
+    {
+      "bookingId": "UC569495",
+      "userId": 2,
+      "serviceId": 2,
+      "service": "Plumbing",
+      "description": "",
+      "customer": "Hritik Sinha",
+      "date": "2026-11-21",
+      "time": "01:00 PM",
+      "price": 899,
+      "status": "Upcoming",
+      "image": "/src/assets/HomePage/plumbing.jpeg",
+      "id": "54rboUrGLUk"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

@@ -11,55 +11,68 @@ const ResetPassword = () => {
     const[error,setError] = useState("");
     const[success, setSuccess] = useState("");
      const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);    
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);  
+  const [loading,setLoading] = useState(false);  
     const location = useLocation();
     const navigate = useNavigate();
     const email = location.state?.email || "";
+    const token = location.state?.token || "";
 
-    const handleResetPassword =(e)=>{
-      e.preventDefault();
-      if(!password  || !confirmPassword){
-        setError("Please fill in both password filled.");
-        return;
-      }
-      if(password.length<8){
-        setError("password must be al least 8 character");
-        return;
-      }
-      if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+    const handleResetPassword = async (e) => {
+  e.preventDefault();
+
+  setError("");
+  setSuccess("");
+
+  if (!password || !confirmPassword) {
+    setError("Please fill in both password fields.");
+    return;
+  }
+
+  if (password.length < 8) {
+    setError("Password must be at least 8 characters.");
+    return;
+  }
+
+  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
     setError("Password must contain letters and numbers.");
     return;
   }
-      if(password !== confirmPassword){
-        setError("Password do not match.")
-        return;
+
+  if (password !== confirmPassword) {
+    setError("Passwords do not match.");
+    return;
+  }
+
+  if (!email || !token) {
+    setError("Invalid reset session. Please verify your email again.");
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const response = await axios.put(
+      "http://localhost:8081/api/otp/reset-password",
+      {
+        email: email,
+        token: token,
+        newPassword: password
       }
+    );
 
-      if(!email){
-        setError("Email not found.")
-        return;
-      }
-      axios.get(`http://localhost:3000/users?email=${encodeURIComponent(email)}`)
-      .then((response)=>{
-        if(response.data.length === 0){
-            setError("User Not found.Please check your email.")
-            return;
-        }
+    setSuccess(response.data);
+    setPassword("");
+    setConfirmPassword("");
 
-        const user = response.data[0];
-
-        return axios.patch(`http://localhost:3000/users/${user.id}`,{
-            password:password,
-        })
-        .then(()=>{
-            setError("");
-            setSuccess("password updated successfully");
-            navigate('/login');
-        })
-      })
-
-
-    }
+  } catch (error) {
+    setError(
+      error.response?.data || "Unable to reset password. Please try again."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <>
@@ -183,11 +196,12 @@ const ResetPassword = () => {
 
                 <button
                   type="button"
+                  disabled={loading}
                   onClick={() => setShowPassword(!showPassword)}
                   className="ml-2 text-sm text-gray-500 hover:text-[#174B3D]"
                   aria-label="Toggle new password visibility"
                 >
-                  {showPassword ? "Hide" : "Show"}
+                  {loading ? "Updating Password..." : "Update Password →"}
                 </button>
               </div>
             </div>

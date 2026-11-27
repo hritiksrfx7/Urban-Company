@@ -19,26 +19,9 @@ import axios from "axios";
 
 
 
-const weeklyBookings = [
-  { day: "Mon", value: 18 },
-  { day: "Tue", value: 25 },
-  { day: "Wed", value: 15 },
-  { day: "Thu", value: 30 },
-  { day: "Fri", value: 22 },
-  { day: "Sat", value: 35 },
-  { day: "Sun", value: 27 },
-];
 
 
 
-const navItems = [
-  { name: "Dashboard", icon: LayoutDashboard },
-  { name: "Bookings", icon: CalendarDays },
-  { name: "Services", icon: BriefcaseBusiness },
-  { name: "Customers", icon: Users },
-  { name: "Professionals", icon: UserRoundCheck },
-  { name: "Settings", icon: Settings },
-];
 
 const  AdminDashboard =()=> {
   const [activePage, setActivePage] = useState("Dashboard");
@@ -47,10 +30,11 @@ const  AdminDashboard =()=> {
   const[loading, setLoading] = useState(true);
   const[error, setError] = useState("");
   const[users,setUsers] = useState([]);
+  const[professionals, setProfessionals] = useState([])
 
   useEffect(() => {
   axios
-    .get("http://localhost:3000/bookings")
+    .get("http://localhost:8081/api/bookings/all")
     .then((response) => {
       setBookings(response.data);
      
@@ -63,7 +47,7 @@ const  AdminDashboard =()=> {
     });
 }, []);
   useEffect(()=>{
-    axios.get("http://localhost:3000/users")
+    axios.get("http://localhost:8081/api/users/all")
     .then((response)=>
        setUsers(response.data)
     )
@@ -72,9 +56,62 @@ const  AdminDashboard =()=> {
         
     })
   },[])
+  useEffect(() => {
+  axios.get("http://localhost:8081/api/professionals/all")
+    .then((response) => {
+      setProfessionals(response.data);
+    })
+    .catch((error) => {
+      console.log("Professional fetch error:", error);
+    });
+}, []);
+const weeklyBookings = (() => {
+  const today = new Date();
 
+
+  const monday = new Date(today);
+  const day = today.getDay();
+  monday.setDate(today.getDate() - (day === 0 ? 6 : day - 1));
+  monday.setHours(0, 0, 0, 0);
+
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+  return days.map((dayName, index) => {
+    const currentDate = new Date(monday);
+    currentDate.setDate(monday.getDate() + index);
+
+    const value = bookings.filter((booking) => {
+      if (!booking.date) return false;
+
+      const [year, month, date] = booking.date.split("-").map(Number);
+
+      const bookingDate = new Date(year, month - 1, date);
+
+      return bookingDate.toDateString() === currentDate.toDateString();
+    }).length;
+
+    return {
+      day: dayName,
+      value,
+    };
+  });
+})();
+const totalWeeklyBookings = weeklyBookings.reduce(
+  (total, item) => total + item.value,
+  0
+);
+
+const maxWeeklyBookings = Math.max(
+  ...weeklyBookings.map((item) => item.value),
+  1
+);
 const totalBookings = bookings.length;
 const totalCustomer = users.length;
+const totalProfessionals = professionals.length;
+const activeProfessionals = professionals.filter(
+  (professionals)=>
+    String(professionals.status || "" ).toLowerCase() === "active"
+).length;
 const pendingBookings = bookings.filter(
     (booking)=>
         String(booking.status || "").toLocaleLowerCase() === "pending"
@@ -132,83 +169,7 @@ const stats = [
       )}
 
       {/* Sidebar */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-60 shrink-0 flex-col bg-[#193c32] text-white transition-transform duration-300 md:static md:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
-          <div>
-            <h1 className="text-xl font-bold tracking-wide">
-              Urban<span className="text-[#c6a86b]">Care</span>
-            </h1>
-            <p className="mt-1 text-[10px] uppercase tracking-[3px] text-white/50">
-              Admin Panel
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1 text-white/70 hover:bg-white/10 md:hidden"
-            aria-label="Close menu"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className="px-4 pt-5">
-          <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[2px] text-white/40">
-            Main Menu
-          </p>
-
-          <nav className="space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = activePage === item.name;
-
-              return (
-                <button
-                  key={item.name}
-                  type="button"
-                  onClick={() => {
-                    setActivePage(item.name);
-                    setSidebarOpen(false);
-                  }}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition ${
-                    active
-                      ? "bg-[#c6a86b] font-semibold text-[#193c32]"
-                      : "text-white/70 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  <Icon size={17} />
-                  <span>{item.name}</span>
-
-                  {item.name === "Bookings" && (
-                    <span className="ml-auto rounded-full bg-white/15 px-2 py-0.5 text-[10px]">
-                      {totalBookings}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="mt-auto p-4">
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#c6a86b] text-sm font-bold text-[#193c32]">
-                A
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">Admin User</p>
-                <p className="text-[11px] text-white/50">Administrator</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </aside>
+     
 
       {/* Main dashboard */}
       <main className="min-w-0 flex-1 overflow-y-auto">
@@ -317,7 +278,7 @@ const stats = [
 
             <div className="mt-3 flex items-center justify-between">
               <div>
-                <h4 className="text-xl font-bold">172</h4>
+                <h4 className="text-xl font-bold">{totalWeeklyBookings}</h4>
                 <p className="text-[11px] text-gray-500">
                   Total weekly bookings
                 </p>
@@ -346,7 +307,7 @@ const stats = [
                         : "bg-[#315547] hover:bg-[#c6a86b]"
                     }`}
                     style={{
-                      height: `${(item.value / 35) * 65}%`,
+                     height: `${(item.value / maxWeeklyBookings) * 65}%`,
                     }}
                   />
 
@@ -432,7 +393,9 @@ const stats = [
           {booking.bookingId || booking.id}
         </td>
         <td className="px-3 py-2.5">
-          {booking.customer || "—"}
+         {users.find(
+  (user) => Number(user.id) === Number(booking.userId)
+)?.fullName || "—"}
         </td>
         <td className="px-3 py-2.5">
           {booking.service || "—"}
@@ -469,13 +432,10 @@ const stats = [
                 <div className="rounded-lg bg-purple-50 p-2.5 text-purple-600">
                   <Users size={19} />
                 </div>
-             <p className="text-xl font-bold">{totalCustomer}</p>
-                <div>
-                  <h3 className="text-sm font-bold">Customers Overview</h3>
-                  <p className="mt-1 text-[11px] text-gray-500">
-                    Registered customers
-                  </p>
-                </div>
+                <div className="text-right">
+                <p className="text-xl font-bold">{totalCustomer}</p>
+                <p className="text-[10px] text-green-600">Total Registered</p>
+              </div>
               </div>
 
               <div className="text-right">
@@ -501,9 +461,9 @@ const stats = [
               </div>
 
               <div className="text-right">
-                <p className="text-xl font-bold">24</p>
-                <p className="text-[10px] text-green-600">Active</p>
-              </div>
+              <p className="text-xl font-bold">{totalProfessionals}</p>
+              <p className="text-[10px] text-green-600">{activeProfessionals} Active</p>
+            </div>
             </div>
           </section>
 

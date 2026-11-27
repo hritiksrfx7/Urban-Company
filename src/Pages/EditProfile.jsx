@@ -21,9 +21,9 @@ const EditProfile = () => {
                 return;
              }
              const userdata = JSON.parse(savedUser);
-             const response = await axios.get(
-                `http://localhost:3000/users/${userdata.id}`
-             );
+            const response = await axios.get(
+                `http://localhost:8081/api/users/${userdata.id}`
+              );
              setUser(response.data);
              setEditEmail(response.data.email || "");
              setEditName(response.data.fullName || "");
@@ -32,49 +32,139 @@ const EditProfile = () => {
         }
         fetchUser();
     },[navigate]);
-    const handleSave  =async (e)=>{
-      e.preventDefault();
-      if(!editName.trim() || !editEmail.trim()){
-        alert("please enter email and name");
-        return;
-      }
-      if(!user) return;
-      if(currentPassword || newPassword || confirmPassword){
-        if(!currentPassword || !newPassword || !confirmPassword){
-            alert("Please fill all password fields");
-            return;
-        }
-        if(currentPassword !== user.password){
-            alert("current password is incorrect");
-            setConfirmPassword("");
-            setCurrentPassword("");
-            setNewPassword("")
-            return;
-        }
+    
 
-        if(newPassword.length < 8){
-            alert('New password must be at least 8 digits');
-            return;
-        }
+const handleSave = async (e) => {
+  e.preventDefault();
 
-            if(newPassword !== confirmPassword){
-                alert("New password and confirm passworf do not match!")
-                return;
-            }
-      }
+  if (!user) return;
 
-      const response = await axios.patch(
-        `http://localhost:3000/users/${user.id}`,{
-            fullName: editName.trim(),
-            email:editEmail.trim(),
-            profileImage:profileImage
-        }   
+  if (!editName.trim() || !editEmail.trim()) {
+    alert("Please enter name and email");
+    return;
+  }
 
-      )
-        setUser(response.data);
-        alert("profile updated successfully");
-        navigate('/profile')
+  const passwordEntered =
+    currentPassword || newPassword || confirmPassword;
+
+  if (passwordEntered) {
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      alert("Please fill all password fields");
+      return;
     }
+
+    if (newPassword !== confirmPassword) {
+      alert("New password and confirm password do not match");
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      alert("Password must be at least 8 characters");
+      return;
+    }
+  }
+
+  try {
+    // Update profile details
+    const response = await axios.put(
+      `http://localhost:8081/api/users/${user.id}`,
+      {
+        fullName: editName.trim(),
+        email: editEmail.trim()
+      }
+    );
+
+    const updatedUser = response.data;
+
+    setUser(updatedUser);
+    setEditName(updatedUser.fullName);
+    setEditEmail(updatedUser.email);
+
+    const savedUser = JSON.parse(
+      localStorage.getItem("urbancare_user")
+    );
+
+    localStorage.setItem(
+      "urbancare_user",
+      JSON.stringify({
+        ...savedUser,
+        fullName: updatedUser.fullName,
+        email: updatedUser.email
+      })
+    );
+
+    // Update password only if password fields are filled
+    if (passwordEntered) {
+      const passwordResponse = await axios.put(
+        `http://localhost:8081/api/users/${user.id}/change-password`,
+        {
+          currentPassword,
+          newPassword
+        }
+      );
+
+      alert(passwordResponse.data);
+
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    }
+
+    window.dispatchEvent(new Event("urban-auth-change"));
+
+    alert("Profile updated successfully!");
+    navigate("/profile");
+
+  } catch (error) {
+    console.log("Update Error:", error);
+
+    alert(
+      error.response?.data?.message ||
+      error.response?.data ||
+      "Update failed"
+    );
+  }
+};
+
+
+const handleChangepassword = async ()=>{
+  if(!user) return;
+  if(!currentPassword || !newPassword || !confirmPassword){
+    alert("please fill all password filled");
+    return;
+  }
+  if(newPassword !== confirmPassword){
+       alert("New password and confirm password do not match");
+       return;
+  }
+  if(newPassword.length <8){
+    alert("Password must be atleast 8 characters");
+    return;
+  }
+
+  try{
+    const resposne = await axios.put(
+      `http://localhost:8081/api/users/${user.id}/change-password`,{
+        newPassword:newPassword,
+        currentPassword:currentPassword
+      }
+    )
+    alert(resposne.data);
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+  }catch(err){
+   console.log("Change password error:",err);
+   alert(
+    err.response?.data?.message||
+    err.response?.data || "Password update failed"
+   );
+   
+
+  }
+
+}
+
   return (
     <div className="min-h-screen bg-[#F5F4F0] px-4 py-28">
       <div className="mx-auto max-w-6xl">

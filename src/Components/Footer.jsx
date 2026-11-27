@@ -49,7 +49,7 @@ const Footer = ()=>{
 
         <div className="space-y-3 text-sm text-gray-400">
 
-          <Link to='/admin-dashboard' className="block hover:text-white transition">
+          <Link to='/admin' className="block hover:text-white transition">
             Home
           </Link>
 

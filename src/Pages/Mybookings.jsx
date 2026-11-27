@@ -22,9 +22,7 @@ useEffect(() => {
   console.log("Logged-in user:", loggedInUser);
 
   axios
-    .get("http://localhost:3000/bookings", {
-      params: { userId: loggedInUser.id },
-    })
+  .get(`http://localhost:8081/api/bookings/user/${loggedInUser.id}`)
     .then((res) => {
       console.log("User bookings:", res.data);
       setBookings(res.data);
@@ -39,9 +37,7 @@ useEffect(() => {
 const handleCancel = (bookingId)=>{
  console.log("Cancel button clicked");
  axios
- .patch(`http://localhost:3000/bookings/${bookingId}`,{
-  status:"Cancelled"
- })
+ .patch(`http://localhost:8081/api/bookings/${bookingId}/cancel`)
  .then((res)=>{
   setBookings((prevBookings)=>
     prevBookings.map((booking)=>

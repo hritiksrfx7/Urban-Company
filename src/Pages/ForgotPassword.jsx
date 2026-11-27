@@ -10,32 +10,34 @@ function ForgotPassword() {
   const [loading,setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
     const  normalizedEmail = email.trim().toLowerCase();
-    axios.get("http://localhost:3000/users",{
-        params:{email:normalizedEmail},
-    })
-    .then((response)=>{
-        const user = response.data.filter(
-            (item)=>
-                item.email?.trim().toLowerCase() === normalizedEmail
-            
-        )
-        if(user.length === 0){
-            setError("No account  found with this email.")
-            setLoading(false);
-            return;
-        }
-        navigate('/forgot-password-otp',{
-            state:{
-                email:normalizedEmail
-            }
-        })
-        setLoading(false);
-    })
+     try {
+    const response = await axios.post(
+      "http://localhost:8081/api/otp/forgot-password/send",
+      {
+        email: normalizedEmail,
+      }
+    );
+
+    if (response.status === 200) {
+      navigate("/forgot-password-otp", {
+        state: {
+          email: normalizedEmail,
+        },
+      });
+    }
+
+  } catch (error) {
+    setError(
+      error.response?.data || "Something went wrong. Please try again."
+    );
+  } finally {
+    setLoading(false);
+  }
   };
 
   return (
@@ -177,10 +179,11 @@ function ForgotPassword() {
 
               <button
                 type="submit"
+                disabled={loading}
                 className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#174B3D] px-5 py-4 font-semibold text-white shadow-lg shadow-[#174B3D]/15 transition duration-300 hover:-translate-y-0.5 hover:bg-[#10392E] hover:shadow-xl"
               >
-                Send Reset Link
-                <span className="text-lg">→</span>
+               {loading ? "Sending OTP..." : "Send Reset Link"}
+               {!loading && <span className="text-lg">→</span>}
               </button>
             </form>
             {error && (

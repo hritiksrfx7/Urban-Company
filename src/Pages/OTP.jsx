@@ -1,5 +1,5 @@
-import React,{useRef,useState} from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import React,{useRef,useState,useEffect} from 'react'
+import { data, useLocation, useNavigate } from 'react-router-dom'
 import Address from './Address';
 import services from '../data/services';
 import axios from 'axios';
@@ -10,10 +10,15 @@ const OTP = () => {
     const navigate = useNavigate();
     const fullName = location.state?.fullname;
     const mobileNumber = location.state?.mobilenumber;
+    const emailId = location.state?.emailId;
     const serviceId = location.state?.serviceId;
     const selectedDate = location.state?.selectedDate;
     const selectedTime = location.state?.selectedTime;
     const userId = location.state?.userId;
+    const loggedInUser = JSON.parse(
+      localStorage.getItem("urbancare_user") || "null"
+        );
+        const currentUserId = userId || loggedInUser?.id;
     const customerName =
       location.state?.fullname ||
       location.state?.customerName ||
@@ -21,53 +26,97 @@ const OTP = () => {
     const [otp,setOtp] = useState("");
     const[error,setError] = useState("");
     const[otpDigits, setOtpDigits ]= useState(["","","","","",""]);
-
-    const handleVerify = ()=>{
-      const enteredOtp = otpDigits.join("");
-      if(enteredOtp.length !== 6){
-        setError("Please enter all 6 digit")
+    useEffect(()=>{
+      if(!currentUserId){
+        setError("please try again!");
         return;
       }
-      
-      if(enteredOtp != "123456"){
-        setError("Invalid otp. Please try again");
-        return;
-      }
-         
-      const newBookings = {
-        bookingId: "UC" + Date.now().toString().slice(-6),
-        userId:userId,
-        serviceId: serviceId,
-        service: service?.name || "service name",
-         description: service?.description || "",
-         customer: customerName.trim(),
-          date: selectedDate,
-          time: selectedTime,
-          price: Number(service?.price) || 0,
-          status: "Upcoming",
-          image: service?.image || ""
-      };
-      axios
-      .post("http://localhost:3000/bookings",newBookings)
+      axios.post(`http://localhost:8081/api/otp/send/${currentUserId}`)
       .then((res)=>{
-        navigate('/booking-confirmation',{
-          state:{
-            ...location.state,
-            booking:res.data
-          }
-        })
-      }
-     
-    
-    )
-     .catch((err)=>{
-        console.log(err);
-        setError("Booking save ni hui? please try again")
+        console.log(res.data);
       })
+      .catch((err)=>{
+        console.log(err);
+        setError("Unable to send Otp. Please try again");
+        
+      })
+    },[])
 
-    
-      
+   const handleVerify = async () => {
+  const enteredOtp = otpDigits.join("");
+
+  if (enteredOtp.length !== 6) {
+    setError("Please enter all 6 digits");
+    return;
+  }
+
+  try {
+    // Step 1: Verify OTP from backend
+    const verifyResponse = await axios.post(
+      `http://localhost:8081/api/otp/verify/${currentUserId}`,
+      {
+        otp: enteredOtp
+      }
+    );
+
+    // Step 2: Get logged-in user
+    const loggedInUser = JSON.parse(
+      localStorage.getItem("urbancare_user") || "null"
+    );
+
+    // Step 3: Prepare booking data
+    const newBookings = {
+      userId: loggedInUser?.id,
+      service: service?.name || "Service",
+      description: service?.description || "",
+      image: service?.image || "",
+      date: selectedDate,
+      time: selectedTime,
+      price: Number(service?.price) || 0,
+      status: "Upcoming"
+    };
+
+    // Step 4: Save booking only after OTP verification
+    const bookingResponse = await axios.post(
+      "http://localhost:8081/api/bookings",
+      newBookings
+    );
+
+    navigate("/booking-confirmation", {
+      state: {
+        ...location.state,
+        booking: bookingResponse.data
+      }
+    });
+
+  } catch (err) {
+    console.log(err);
+
+    if (err.response?.status === 400) {
+      setError("Invalid or Expired OTP");
+    } else {
+      setError("Something went wrong. Please try again.");
     }
+  }
+};
+
+const handleResendOtp = ()=>{
+  setError("");
+  axios
+  .post(`http://localhost:8081/api/otp/send/${currentUserId}`)
+  .then((res)=>{
+   console.log(res.data);
+   setOtpDigits(["","","","","",""]);
+   setOtp("");
+   alert("New otp send successfully");
+  })
+  .catch((err)=>{
+    console.log(err);
+    setError("Unable to resend otp. Please try again!")
+    
+  })
+}
+  
      const service = services.find(
       (e)=>e.id==serviceId
      )
@@ -80,11 +129,11 @@ const OTP = () => {
       </p>
 
       <h1 className="mt-10 text-2xl font-bold text-gray-900">
-        Verify your mobile number
+        Verify your Email Address
       </h1>
 
       <p className="mt-2 text-sm text-gray-500">
-        Enter the OTP sent to your mobile number to confirm your booking.
+        Enter the OTP sent to your Email Address to confirm your booking.
       </p>
        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
 <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg shadow-slate-200/60">
@@ -171,11 +220,11 @@ const OTP = () => {
   </h2>
 
   <p className="mt-3 text-sm text-gray-500">
-    We've sent a 6-digit OTP to your mobile number
+    We've sent a 6-digit OTP to your Email Address
   </p>
 
   <p className="mt-2 font-semibold text-teal-700">
-    +91 {mobileNumber || "Mobile number not available"}
+    +91 {mobileNumber || "Mobile number"}
   </p>
 
   <p className="mt-6 text-sm font-semibold text-gray-700">
@@ -237,6 +286,7 @@ className="h-14 w-14 rounded-2xl border border-slate-400 bg-linear-to-br from-sl
   </span>
 
  <button
+ onClick={handleResendOtp}
     type="button"
    className="font-semibold text-emerald-700 underline decoration-transparent underline-offset-4 transition-all duration-200 hover:text-emerald-900 hover:underline"
   >

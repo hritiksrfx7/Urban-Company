@@ -16,9 +16,13 @@ import ForgotPasswordOtp from './Pages/ForgotPasswordOtp'
 import ResetPassword from './Pages/ResetPassword'
 import Profile from './Pages/Profile'
 import EditProfile from './Pages/EditProfile'
-import AdminDashboard from './Components/AdminDashboard'
 import CustomerSupport from './Pages/CustomerSupport'
 import Service from './Pages/Service'
+import AdminLayout from './Layout/AdminLayout'
+import AdminDashboard from './Pages/Admin/AdminDashboard'
+import AdminCustomer from './Pages/Admin/AdminCustomer'
+import AdminBookings from './Pages/Admin/AdminBookings'
+import AdminServices from './Pages/Admin/AdminService'
 
 
 
@@ -47,10 +51,16 @@ const App = () => {
       <Route path='/forgot-password-otp' element={ <ForgotPasswordOtp/> }/>
       <Route path='profile' element={ <Profile/> }/>
       <Route path='/editprofile' element={ <EditProfile/> }/>
-      <Route path='/admin-dashboard' element={ <AdminDashboard/> }/>
       <Route   path='/customer-support' element={ <CustomerSupport/> }  />
       <Route path='/service' element={ <Service/> }/>
       
+      </Route>
+
+      <Route path='/admin' element={ <AdminLayout/>}>
+        <Route index element={<AdminDashboard/>}/>
+        <Route path='admin-customer' element={ <AdminCustomer/>}/>
+        <Route path='admin-service' element={ <AdminServices/>}/>
+      <Route path='admin-bookings'  element={<AdminBookings/>}/>
       </Route>
       
    </Routes>

@@ -11,46 +11,87 @@ const Profile = () => {
     const[editName, setEditName] = useState("");
     const[editEmail, setEditEmail] = useState("");
     const[profileImage, setProfileImage] = useState("");
-    useEffect(()=>{
-       const fetchUser = async ()=>{
-             const savedUser = localStorage.getItem("urbancare_user");
-        if(savedUser){
-          const userdata = JSON.parse(savedUser);
-          const response = await axios.get(
-            `http://localhost:3000/users/${userdata.id}`,
-          )
-          setUser(response.data);
-          setEditEmail(response.data.email || "");
-          setEditName(response.data.fullName || "")
-          setProfileImage(response.data.profileImage || "")
-          console.log(response.data.profileImage)
-         
-           
-        }
-       }
-       fetchUser();
-    },[])
+    const[selectedFile, setSelectedFile] = useState(null);
+    useEffect(() => {
+  const fetchUser = async () => {
+    try {
+      const savedUser = localStorage.getItem("urbancare_user");
 
-    const handleSave = async (e)=>{
-       
-        if(!editEmail.trim() || !editName.trim()){
-            alert("Please enter your email or name");
-            return;
-        }
+      if (savedUser) {
+        const userdata = JSON.parse(savedUser);
 
-        const response = await axios.patch(
-            `http://localhost:3000/users/${user.id}`,{
-                fullName:editName.trim(),
-                email:editEmail.trim(),
-                profileImage:profileImage
-            }
+        const response = await axios.get(
+          `http://localhost:8081/api/users/${userdata.id}`
+        );
+        
+
+        setUser(response.data);
+        setProfileImage(
+          response.data.profileImage
+          ? `http://localhost:8081${response.data.profileImage}?t=${Date.now()}`
+          : ""
         )
-        const updateUser = response.data;
-        setUser(updateUser)
-        setEditEmail(updateUser.email)
-        setEditName(updateUser.fullName)
-        setIsEditing(false)
+        console.log(
+  "Loaded Profile Image:",
+  `http://localhost:8081${response.data.profileImage}`
+);
+        setEditName(response.data.fullName || "");
+        setEditEmail(response.data.email || "");
+
+        console.log("User Profile:", response.data);
+      }
+    } catch (error) {
+      console.log("Error fetching user:", error);
     }
+  };
+
+  fetchUser();
+},[])
+
+    const handleSave = async () => {
+
+  if (!editEmail.trim() || !editName.trim()) {
+    alert("Please enter your email or name");
+    return;
+  }
+
+  try {
+    const response = await axios.put(
+      `http://localhost:8081/api/users/${user.id}`,
+      {
+        fullName: editName.trim(),
+        email: editEmail.trim()
+      }
+    );
+
+    const updatedUser = response.data;
+
+    setUser(updatedUser);
+    setEditName(updatedUser.fullName);
+    setEditEmail(updatedUser.email);
+    setIsEditing(false);
+
+    // Update localStorage user details
+    const savedUser = JSON.parse(localStorage.getItem("urbancare_user"));
+
+    localStorage.setItem(
+      "urbancare_user",
+      JSON.stringify({
+        ...savedUser,
+        fullName: updatedUser.fullName,
+        email: updatedUser.email
+      })
+    );
+
+    window.dispatchEvent(new Event("urban-auth-change"));
+
+    alert("Profile updated successfully!");
+
+  } catch (error) {
+    console.log(error);
+    alert(error.response?.data?.message || "Profile update failed");
+  }
+};
 
     const handleLogout = () => {
   localStorage.removeItem("urbancare_user");
@@ -59,21 +100,36 @@ const Profile = () => {
 };
 
 const handleProfileSave = async ()=>{
-  if(!profileImage){
+  if(!selectedFile){
     alert("please select profile photo");
     return;
   }
 
-  const response = await axios.patch(
-    `http://localhost:3000/users/${user.id}`,{
-      profileImage:profileImage
-    }
-   
-  )
-       setUser(response.data)
-       const updateProfile = response.data.profileImage
-       setProfileImage(updateProfile)
-       alert("profile save successfully")
+  try{
+
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+    const response = await
+        axios.post(
+          `http://localhost:8081/api/users/${user.id}/profile-image`,
+          formData
+        )
+        const imagePath = response.data.profileImage;
+
+       const imageUrl = `http://localhost:8081${imagePath}?t=${Date.now()}`;
+        setProfileImage(imageUrl);
+        setSelectedFile(null);
+        setUser((prevUser)=>({
+          ...prevUser,
+          profileImage:imagePath
+        }));
+        alert("profile save successfully")
+  }catch(err){
+    console.log(`profile image uplaoad err ${err}`);
+    alert(err.response?.data?.message || "Profile Image upload failed");
+    
+  }
+       
 }
     
     
@@ -104,15 +160,18 @@ const handleProfileSave = async ()=>{
   {/* Profile Avatar */}
   {/* Profile Avatar */}
 <div className="flex flex-col items-center">
-  <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gray-100 text-2xl font-bold text-gray-700 overflow-hidden">
+  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-gray-200 bg-gray-100">
     {profileImage ? (
       <img
         src={profileImage}
+        key={profileImage}
         alt="profile"
         className="h-full w-full rounded-full object-cover"
       />
     ) : (
-      "U"
+      <div className="flex h-full w-full items-center justify-center text-2xl font-bold text-gray-700">
+        U
+      </div>
     )}
   </div>
 
@@ -125,14 +184,10 @@ const handleProfileSave = async ()=>{
       const file = e.target.files?.[0];
 
       if (file) {
-        const reader = new FileReader();
-
-        reader.onloadend = () => {
-          setProfileImage(reader.result);
-        };
-
-        reader.readAsDataURL(file);
+        setSelectedFile(file);
+       setProfileImage(URL.createObjectURL(file));
       }
+      e.target.value= "";
     }}
   />
 
@@ -141,7 +196,7 @@ const handleProfileSave = async ()=>{
     onClick={() => {
       if (!user) return;
 
-      if (profileImage && profileImage !== user.profileImage) {
+      if (selectedFile) {
         handleProfileSave();
       } else {
         document.getElementById("ProfilePhoto")?.click();
@@ -149,7 +204,7 @@ const handleProfileSave = async ()=>{
     }}
     className="mt-2 cursor-pointer text-sm font-medium text-gray-700 hover:text-black"
   >
-    {profileImage && profileImage !== user.profileImage
+    {selectedFile
       ? "Save Profile"
       : "Change Profile"}
   </button>
