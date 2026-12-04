@@ -46,20 +46,31 @@ const [newBooking, setNewBooking] = useState({
   status: "Pending",
 });
 
-useEffect(()=>{
-  setCurrentPage(1)
-  axios.get("http://localhost:8081/api/bookings/all")
-  .then((res)=>{
-    setBookings(res.data);
-  })
-  .catch((err)=>console.log("Booking error:", err)
-  );
-  axios.get("http://localhost:8081/api/users/all")
-  .then((res)=> setUsers(res.data))
-  .catch((err)=>console.log("Users error:",err)
-  )
-},[searchTeam,selectedService,selectedDate,selectedStatus])
-const totalBookings = bookings.length ;
+useEffect(() => {
+  setCurrentPage(1);
+
+  const user = JSON.parse(localStorage.getItem("urbancare_user"));
+
+  const config = {
+    headers: {
+      Authorization: `Bearer ${user?.token}`
+    }
+  };
+
+  axios.get("http://localhost:8081/api/bookings/all", config)
+    .then((res) => {
+      setBookings(res.data);
+    })
+    .catch((err) => console.log("Booking error:", err));
+
+  axios.get("http://localhost:8081/api/users/all", config)
+    .then((res) => {
+      setUsers(res.data);
+    })
+    .catch((err) => console.log("Users error:", err));
+
+}, [searchTeam, selectedService, selectedDate, selectedStatus]);
+const totalBookings = bookings.length;
 
 
 const pendingBookings = bookings.filter(

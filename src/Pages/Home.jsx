@@ -1,331 +1,185 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import mainImage from '../assets/HomePage/main-Image.png'
-import AcImage from '../assets/HomePage/Ac.jpeg'
-import ElectricalImage from '../assets/HomePage/electrical.jpeg'
-import HomeImage from '../assets/HomePage/Home.jpeg'
-import PaintingImage from '../assets/HomePage/Painting.jpeg'
-import PlumbingImage from '../assets/HomePage/plumbing.jpeg'
 import WhyChoose from '../assets/HomePage/WhyChoose.png'
 import Verified from '../assets/HomePage/verifiedprofessional.jpeg'
 import  Quality from '../assets/HomePage/Quality.jpeg'
 import Ontime from '../assets/HomePage/Ontimeservice.jpeg'
 import EasyBooking from '../assets/HomePage/EasyBooking.jpeg'
-import services from '../data/services'
+import axios from 'axios'
+
 
 
 
 const Home = () => {
 
   const navigate = useNavigate();
+
+  const[services,setServices] = useState([]);
+ const[loading,setLoading] = useState(true);
+ useEffect(()=>{
+  axios.get(
+    "http://localhost:8081/api/services/all"
+  ).then((response)=>{
+    setServices(
+      response.data.filter((service)=>service.status==="Active")
+    )
+  })
+  .catch((err)=>{
+    console.log("service fetch error:",err);
+    
+  })
+  .finally(()=>{
+    setLoading(false)
+  })
+ },[])
+
     
   return (
     <>
    
 
-      <main className="pt-24 bg-white">
+  
+<main className="pt-24 bg-white">
+  <section className="px-6 py-8">
+    <div className="max-w-7xl mx-auto">
+      <div className="relative h-[520px] overflow-hidden rounded-3xl">
 
-      <section className="px-6 py-8">
+        {/* Background Image */}
+        <img
+          src={mainImage}
+          alt="Professional home service"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
 
-        <div className="max-w-7xl mx-auto">
+        {/* Image Overlay */}
+        <div className="absolute inset-0 w-[70%] bg-gradient-to-r from-white/90 via-white/50 to-transparent"></div>
 
-          <div className="relative h-130 overflow-hidden rounded-3xl">
+        {/* Left Content */}
+        <div className="relative z-10 h-full flex items-center">
+          <div className="max-w-xl px-8 lg:px-14">
 
-            
-            <img
-              src={mainImage}
-              alt="Professional home service"
-              className="absolute inset-0 w-full h-full object-cover"
-            />
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.02] tracking-tight text-gray-900">
+              Professional
+              <br />
+              Home Services
+              <br />
+              at Your Doorstep
+            </h1>
 
-            
-            <div
-              className="absolute left-0 top-0 h-full w-[62%]
-                         bg-linear-to-r
-                         from-white/85
-                         via-white/45
-                         to-transparent"
-            ></div>
+            <p className="mt-6 max-w-md text-base leading-7 text-gray-600">
+              Get trusted professionals for a cleaner,
+              safer and more comfortable home.
+            </p>
 
-
-            
-            <div className="relative z-10 h-full flex items-center">
-
-              <div className="max-w-xl px-10 lg:px-14">
-
-              
-                <p
-                  className="text-xs font-semibold
-                             tracking-[0.16em]
-                             text-gray-600
-                             mb-5"
-                >
-                  TRUSTED • PROFESSIONAL • AT YOUR DOORSTEP
-                </p>
-
-
-                
-                <h1
-                  className="text-5xl lg:text-6xl
-                             font-extrabold
-                             leading-[1.02]
-                             tracking-tight
-                             text-gray-900"
-                >
-                  Professional
-                  <br />
-
-                  Home Services
-                  <br />
-
-                  at Your Doorstep
-                </h1>
-
-
-              
-                <p
-                  className="mt-6
-                             max-w-md
-                             text-base
-                             leading-7
-                             text-gray-600"
-                >
-                  Get trusted professionals for a cleaner,
-                  safer and more comfortable home.
-                </p>
-
-
-            
-                <button
-                  className="group
-                             mt-7
-                             inline-flex
-                             items-center
-                             gap-3
-                             rounded-xl
-                             bg-black
-                             px-6
-                             py-3.5
-                             text-sm
-                             font-semibold
-                             text-white
-                             shadow-lg
-                             transition-all
-                             duration-300
-                             hover:bg-gray-800
-                             hover:-translate-y-1
-                             hover:shadow-xl"
-                >
-                  Explore Services
-
-                  <span
-                    className="transition-transform
-                               duration-300
-                               group-hover:translate-x-1"
-                  >
-                    →
-                  </span>
-                </button>
-
-
-            
-                <div className="flex items-center gap-7 mt-9">
-
-                  <div>
-                    <p className="text-lg font-bold text-gray-900">
-                      10K+
-                    </p>
-
-                    <p className="text-xs text-gray-800">
-                      Happy Customers
-                    </p>
-                  </div>
-
-
-                  <div className="h-9 w-px bg-gray-300"></div>
-
-
-                  <div>
-                    <p className="text-lg font-bold text-gray-900">
-                      4.8/5
-                    </p>
-
-                    <p className="text-xs text-gray-800">
-                      Average Rating
-                    </p>
-                  </div>
-
-
-                  <div className="h-9 w-px bg-gray-300"></div>
-
-
-                  <div>
-                    <p className="text-lg font-bold text-gray-900">
-                      ✓ Verified
-                    </p>
-
-                    <p className="text-xs text-gray-800">
-                      Professionals
-                    </p>
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
-
-            
-
-            <div
-              className="absolute
-                         right-7
-                         top-7
-                         z-20
-                         flex
-                         flex-col
-                         gap-3"
+            <button
+              className="group mt-7 inline-flex items-center gap-3 rounded-xl bg-black px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition-all duration-300 hover:bg-gray-800 hover:-translate-y-1 hover:shadow-xl"
             >
+              Explore Services
+              <span className="transition-transform duration-300 group-hover:translate-x-1">
+                →
+              </span>
+            </button>
 
-              
-              <div
-                className="w-56
-                           rounded-2xl
-                           bg-white/95
-                           backdrop-blur-sm
-                           px-4
-                           py-3.5
-                           shadow-xl
-                           border
-                           border-white/80"
-              >
-                <div className="flex items-center gap-3">
-
-                  <div
-                    className="w-10 h-10
-                               rounded-xl
-                               bg-black
-                               text-white
-                               flex
-                               items-center
-                               justify-center
-                               text-sm
-                               font-bold"
-                  >
-                    ✓
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-bold text-gray-900">
-                      Verified Professionals
-                    </p>
-
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      Background checked
-                    </p>
-                  </div>
-
-                </div>
+            {/* Statistics */}
+            <div className="flex items-center gap-4 sm:gap-7 mt-9">
+              <div>
+                <p className="text-lg font-bold text-gray-900">10K+</p>
+                <p className="text-xs text-gray-800">Happy Customers</p>
               </div>
 
+              <div className="h-9 w-px bg-gray-300"></div>
 
-              
-              <div
-                className="w-56
-                           rounded-2xl
-                           bg-white/95
-                           backdrop-blur-sm
-                           px-4
-                           py-3.5
-                           shadow-xl
-                           border
-                           border-white/80"
-              >
-                <div className="flex items-center gap-3">
-
-                  <div
-                    className="w-10 h-10
-                               rounded-xl
-                               bg-gray-100
-                               text-gray-900
-                               flex
-                               items-center
-                               justify-center
-                               text-sm
-                               font-bold"
-                  >
-                    ★
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-bold text-gray-900">
-                      High Quality Service
-                    </p>
-
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      Rated by customers
-                    </p>
-                  </div>
-
-                </div>
+              <div>
+                <p className="text-lg font-bold text-gray-900">4.8/5</p>
+                <p className="text-xs text-gray-800">Average Rating</p>
               </div>
 
+              <div className="h-9 w-px bg-gray-300"></div>
 
-              
-              <div
-                className="w-56
-                           rounded-2xl
-                           bg-white/95
-                           backdrop-blur-sm
-                           px-4
-                           py-3.5
-                           shadow-xl
-                           border
-                           border-white/80"
-              >
-                <div className="flex items-center gap-3">
-
-                  <div
-                    className="w-10 h-10
-                               rounded-xl
-                               bg-gray-900
-                               text-white
-                               flex
-                               items-center
-                               justify-center
-                               text-sm"
-                  >
-                    ⚡
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-bold text-gray-900">
-                      On-Time Service
-                    </p>
-
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      At your convenience
-                    </p>
-                  </div>
-
-                </div>
+              <div>
+                <p className="text-lg font-bold text-gray-900">✓ Verified</p>
+                <p className="text-xs text-gray-800">Professionals</p>
               </div>
-
             </div>
 
+          </div>
+        </div>
+
+        {/* Right Feature Cards */}
+        <div className="absolute right-6 top-7 z-20 hidden lg:flex flex-col gap-3">
+
+          {/* Verified Professionals */}
+          <div className="w-56 rounded-2xl bg-white/95 backdrop-blur-sm px-4 py-3.5 shadow-xl border border-white/80">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center text-sm font-bold">
+                ✓
+              </div>
+
+              <div>
+                <p className="text-sm font-bold text-gray-900">
+                  Verified Professionals
+                </p>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Background checked
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Quality Service */}
+          <div className="w-56 rounded-2xl bg-white/95 backdrop-blur-sm px-4 py-3.5 shadow-xl border border-white/80">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gray-100 text-gray-900 flex items-center justify-center text-sm font-bold">
+                ★
+              </div>
+
+              <div>
+                <p className="text-sm font-bold text-gray-900">
+                  High Quality Service
+                </p>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Rated by customers
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* On-Time Service */}
+          <div className="w-56 rounded-2xl bg-white/95 backdrop-blur-sm px-4 py-3.5 shadow-xl border border-white/80">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gray-900 text-white flex items-center justify-center text-sm">
+                ⚡
+              </div>
+
+              <div>
+                <p className="text-sm font-bold text-gray-900">
+                  On-Time Service
+                </p>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  At your convenience
+                </p>
+              </div>
+            </div>
           </div>
 
         </div>
 
-      </section>
+      </div>
+    </div>
+  </section>
+
+
 
 
       
        {/* second part */}
 
-       <section className="max-w-7xl mx-auto px-6 py-16 bg-[#FAF9F6]">
-  
+    
+{/* Popular Services Section */}
+
+<section className="max-w-7xl mx-auto px-6 py-16 bg-[#FAF9F6]">
+
   <div className="flex items-end justify-between mb-8">
     <div>
       <p className="text-xs font-semibold tracking-[0.15em] text-gray-500 uppercase mb-2">
@@ -342,198 +196,91 @@ const Home = () => {
     </div>
 
     <button
-      className="hidden sm:flex items-center gap-2
-                 text-sm font-semibold text-gray-800
-                 hover:text-black transition-all"
+      onClick={() => navigate("/services")}
+      className="hidden sm:flex items-center gap-2 text-sm font-semibold text-gray-800 hover:text-black transition-all"
     >
-      View All
-      <span className="transition-transform duration-200 hover:translate-x-1">
-        →
-      </span>
+      View All →
     </button>
   </div>
 
-  {/* Service Cards */}
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+  {/* Dynamic Service Cards */}
 
-    {/* Card 1 */}
-    <div 
-    onClick={()=>{
-      navigate('/detailing',{
-        state:{serviceId :1}
-      })
-    }}
-      className="group bg-white rounded-2xl overflow-hidden
-                 border border-gray-100
-                 shadow-sm
-                 hover:shadow-xl
-                 hover:-translate-y-1
-                 transition-all duration-300"
-    >
-      <div className="h-40 bg-[#F1EEE7] flex items-center justify-center overflow-hidden">
-        <div className="text-6xl group-hover:scale-110 transition-transform duration-300">
-          <img src={HomeImage} alt="" />
+  {loading ? (
+    <p className="text-center py-10 text-gray-500">
+      Loading services...
+    </p>
+  ) : services.length > 0 ? (
+
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+
+      {services.map((service) => (
+
+        <div
+          key={service.id}
+          onClick={() =>
+            navigate("/detailing", {
+              state: { serviceId: service.id }
+            })
+          }
+          className="group bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+        >
+
+          <div className="h-40 bg-[#F1EEE7] flex items-center justify-center overflow-hidden">
+
+            <img
+              src={
+                service.image
+                  ? service.image.startsWith("http")
+                    ? service.image
+                    : `http://localhost:8081${service.image}`
+                  : "https://placehold.co/400x300?text=Service"
+              }
+              alt={service.name}
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+            />
+
+          </div>
+
+          <div className="p-4">
+
+            <h3 className="font-bold text-gray-900">
+              {service.name}
+            </h3>
+
+            <p className="text-xs text-gray-500 mt-1 line-clamp-2">
+              {service.description}
+            </p>
+
+            <div className="flex items-center justify-between mt-4">
+
+              <span className="font-bold text-sm text-gray-900">
+                ₹{service.price}
+              </span>
+
+              <span className="text-xs font-semibold text-gray-900">
+                Explore →
+              </span>
+
+            </div>
+
+          </div>
+
         </div>
-      </div>
 
-      <div className="p-4">
-        <h3 className="font-bold text-gray-900">
-          Home Cleaning
-        </h3>
+      ))}
 
-        <p className="text-xs text-gray-500 mt-1">
-          Deep cleaning for a fresh home
-        </p>
-
-        <button className="mt-4 text-xs font-semibold text-gray-900">
-
-          Explore →
-        </button>
-      </div>
     </div>
 
-    {/* Card 2 */}
-    <div 
-     onClick={()=>{
-      navigate('/detailing',{
-        state:{serviceId :2}
-      })
-    }}
-      className="group bg-white rounded-2xl overflow-hidden
-                 border border-gray-100
-                 shadow-sm
-                 hover:shadow-xl
-                 hover:-translate-y-1
-                 transition-all duration-300"
-    >
-      <div className="h-40 bg-[#F1EEE7] flex items-center justify-center overflow-hidden">
-        <div className="text-6xl group-hover:scale-110 transition-transform duration-300">
-          <img src={PlumbingImage} alt="" />
-        </div>
-      </div>
+  ) : (
 
-      <div className="p-4">
-        <h3 className="font-bold text-gray-900">
-          Plumbing
-        </h3>
+    <p className="text-center py-10 text-gray-500">
+      No services available right now.
+    </p>
 
-        <p className="text-xs text-gray-500 mt-1">
-          Quick and reliable plumbing
-        </p>
+  )}
 
-        <button className="mt-4 text-xs font-semibold text-gray-900">
-          Explore →
-        </button>
-      </div>
-    </div>
-
-    {/* Card 3 */}
-    <div
-    onClick={()=>{
-      navigate('/detailing',{
-        state: {serviceId:4}
-      })
-    }}
-      className="group bg-white rounded-2xl overflow-hidden
-                 border border-gray-100
-                 shadow-sm
-                 hover:shadow-xl
-                 hover:-translate-y-1
-                 transition-all duration-300"
-    >
-      <div className="h-40 bg-[#F1EEE7] flex items-center justify-center overflow-hidden">
-        <div className="text-6xl group-hover:scale-110 transition-transform duration-300">
-        <img src={ElectricalImage} alt="" />
-        </div>
-      </div>
-
-      <div className="p-4">
-        <h3 className="font-bold text-gray-900">
-          Electrical
-        </h3>
-
-        <p className="text-xs text-gray-500 mt-1">
-          Expert electrical services
-        </p>
-
-        <button className="mt-4 text-xs font-semibold text-gray-900">
-          Explore →
-        </button>
-      </div>
-    </div>
-
-    {/* Card 4 */}
-    <div
-    onClick={()=>{
-      navigate('/detailing',{
-        state: {serviceId:5}
-      })
-    }}
-      className="group bg-white rounded-2xl overflow-hidden
-                 border border-gray-100
-                 shadow-sm
-                 hover:shadow-xl
-                 hover:-translate-y-1
-                 transition-all duration-300"
-    >
-      <div className="h-40 bg-[#F1EEE7] flex items-center justify-center overflow-hidden">
-        <div className="text-6xl group-hover:scale-110 transition-transform duration-300">
-          <img src={PaintingImage} alt="" />
-        </div>
-      </div>
-
-      <div className="p-4">
-        <h3 className="font-bold text-gray-900">
-          Painting
-        </h3>
-
-        <p className="text-xs text-gray-500 mt-1">
-          Give your walls a new look
-        </p>
-
-        <button className="mt-4 text-xs font-semibold text-gray-900">
-          Explore →
-        </button>
-      </div>
-    </div>
-
-    {/* Card 5 */}
-    <div
-    onClick={()=>{
-      navigate('/detailing',{
-        state: {serviceId:3}
-      })
-    }}
-      className="group bg-white rounded-2xl overflow-hidden
-                 border border-gray-100
-                 shadow-sm
-                 hover:shadow-xl
-                 hover:-translate-y-1
-                 transition-all duration-300"
-    >
-      <div className="h-40 bg-[#F1EEE7] flex items-center justify-center overflow-hidden">
-        <div className="text-6xl group-hover:scale-110 transition-transform duration-300">
-          <img src={AcImage} alt="" />
-        </div>
-      </div>
-
-      <div className="p-4">
-        <h3 className="font-bold text-gray-900">
-          AC Service
-        </h3>
-
-        <p className="text-xs text-gray-500 mt-1">
-          Cooling solutions at home
-        </p>
-
-        <button className="mt-4 text-xs font-semibold text-gray-900">
-          Explore →
-        </button>
-      </div>
-    </div>
-
-  </div>
 </section>
+
 
 
  {/* third section */}

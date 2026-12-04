@@ -23,6 +23,7 @@ import AdminDashboard from './Pages/Admin/AdminDashboard'
 import AdminCustomer from './Pages/Admin/AdminCustomer'
 import AdminBookings from './Pages/Admin/AdminBookings'
 import AdminServices from './Pages/Admin/AdminService'
+import AdminSettings from './Pages/Admin/AdminSetting'
 
 
 
@@ -58,6 +59,8 @@ const App = () => {
 
       <Route path='/admin' element={ <AdminLayout/>}>
         <Route index element={<AdminDashboard/>}/>
+        
+        <Route path='admin-setting' element={<AdminSettings/>}/>
         <Route path='admin-customer' element={ <AdminCustomer/>}/>
         <Route path='admin-service' element={ <AdminServices/>}/>
       <Route path='admin-bookings'  element={<AdminBookings/>}/>

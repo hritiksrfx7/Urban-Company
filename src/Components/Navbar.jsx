@@ -60,9 +60,16 @@ const Navbar = () => {
       }
 
       try {
-        const response = await fetch(
-          `http://localhost:8081/api/users/${storedUser.id}`
-        );
+       const response = await fetch(
+  `http://localhost:8081/api/users/${storedUser.id}`,
+  {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${storedUser.token}`,
+      "Content-Type": "application/json",
+    },
+  }
+);
 
         if (!response.ok) {
           throw new Error("Unable to fetch user details");

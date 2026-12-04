@@ -38,18 +38,30 @@ const Login = () => {
           password:formdata.password
         }
      );
-     const user = response.data
+     
+     const user = response.data;
+     if(user.role !== "ADMIN" && user.role !== "CUSTOMER"){
+      setError("User role is not configure");
+      return;
+     }
       localStorage.setItem("urbancare_user",
         JSON.stringify({
           id:user.id,
           fullName:user.fullName,
-          email:user.email
+          email:user.email,
+          role:user.role,
+          token:user.token
         })
       );
       window.dispatchEvent(new Event("urban-auth-change"))
 
       setFormdata({ email: "", password: "" });
-      navigate("/home");
+      if(user.role === "ADMIN"){
+        navigate("/admin");
+      }else{
+        navigate("/home");
+      }
+     
     } catch (err) {
       setError("Unable to connect. Please try again.");
     } finally {

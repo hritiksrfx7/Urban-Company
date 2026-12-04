@@ -1,8 +1,15 @@
 import React from 'react'
-import { Outlet } from 'react-router-dom'
+import { Navigate, Outlet } from 'react-router-dom'
 import AdminSidebar from '../Pages/Admin/AdminSidebar'
 
 const AdminLayout = () => {
+  const user = JSON.parse(localStorage.getItem("urbancare_user"));
+  if(!user){
+    return <Navigate to="login" replace />
+  }
+  if(user.role !== "ADMIN"){
+    return <Navigate to='home' replace />
+  }
   return (
     <div className="flex h-screen overflow-hidden bg-[#f5f4ef]">
 

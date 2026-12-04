@@ -81,13 +81,20 @@
             <span>♙</span>
             Customers
         </NavLink>
-
+          
+        <NavLink to='/admin/admin-setting' end  className={({ isActive }) =>
+        `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
+        isActive
+            ? "bg-[#c6a86b] text-[#193c32]"
+            : "text-white/70 hover:bg-white/10 hover:text-white"
+        }`
+    }>
+             <span>⚙</span>
+            Settings
+        </NavLink>
        
 
-        <div className="flex cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-sm text-white/70 transition hover:bg-white/10 hover:text-white">
-            <span>⚙</span>
-            Settings
-        </div>
+       
 
         </nav>
     </div>
